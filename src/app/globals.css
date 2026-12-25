@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/* Langit hero, lihat lib/sky.ts */
+@custom-variant siang ([data-langit="siang"] &);
+
+@theme inline {
+  --font-sans: var(--font-figtree), sans-serif;
+  --font-display: var(--font-gabarito), sans-serif;
+}
+
+@theme {
+  --color-marun: #3a0f22;
+  --color-tembok: #f5b8c6;
+  --color-bayang: #e497aa;
+  --color-pintu: #1c6f7d;
+  --color-malam: #12414c;
+  --color-lampu: #fff0cf;
+  --color-telat: #b3123f;
+  --color-ubin: #e4eff1;
+  --color-kertas: #f3f6f7;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-pintu); outline-offset: 3px; }
+}
+
+@layer components {
+  .judul { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.02; text-wrap: balance; }
+
+  /* Satu bagian mengisi satu layar di bawah navbar setinggi 4rem */
+  .layar { display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - 4rem); scroll-margin-top: 4rem; }
+
+  /* Lampu kamar menyala satu per satu saat halaman dibuka */
+  .lampu { animation: nyala 0.5s ease-out backwards; }
+
+  /* Daun pintu berengsel di kiri dan terbuka untuk kamar yang dipilih */
+  .kusen { perspective: 260px; }
+  .daun { transform-origin: left; transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.3, 1); }
+  [aria-pressed="false"]:hover .daun { transform: rotateY(-22deg); }
+  [aria-pressed="true"] .daun { transform: rotateY(-68deg); }
+
+  /* Gedung tersusun dari lantai paling bawah, lalu atapnya dipasang */
+  .susun { animation: susun 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; }
+  /* Kata di judul terbuka seperti daun pintu */
+  .kata { display: inline-block; transform-origin: left; animation: buka 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .bintang { animation: kelip 4s ease-in-out infinite; }
+  .awan { animation: hanyut 40s ease-in-out infinite alternate; }
+  .jendela-jauh { animation: padam 14s steps(1) infinite; }
+  .ekor { transform-box: fill-box; transform-origin: 90% 100%; animation: kibas 2.6s ease-in-out infinite alternate; }
+  .kedip { transform-box: fill-box; transform-origin: center; animation: kedip 5s infinite; }
+
+  /* Denah: dinding digambar, lalu perabotnya ditaruh satu per satu */
+  .dinding > g > rect { stroke-dasharray: var(--keliling); animation: gambar 0.8s ease-out backwards; }
+  .taruh { transform-box: fill-box; transform-origin: center; animation: taruh 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
+  .ganti { animation: geser 0.35s ease-out; }
+
+  /* Ruang bersama: hanya bergerak selama terlihat */
+  .adegan .gerak { transform-box: fill-box; animation-play-state: paused; }
+  .adegan[data-terlihat] .gerak { animation-play-state: running; }
+  .motor { animation: datang 1.6s cubic-bezier(0.1, 0.7, 0.2, 1) backwards; }
+  .lampu-gantung { transform-origin: top center; animation: ayun-pelan 3.4s ease-in-out infinite alternate; }
+  .jemuran { transform-origin: top center; animation: ayun-pelan 2.4s ease-in-out infinite alternate; }
+  .drum { transform-origin: center; animation: putar 2.2s linear infinite; }
+  .uap { animation: uap 2.8s ease-out infinite; }
+  .daun-pot { transform-origin: bottom center; animation: ayun-pelan 4s ease-in-out infinite alternate; }
+
+  .ayun { transform-origin: 160px 16px; animation: ayun 1.8s ease-out; }
+
+  .centang circle, .centang path { stroke-dasharray: 1; animation: gambar-satu 0.6s ease-out backwards; }
+  .centang path { animation-delay: 0.45s; animation-duration: 0.35s; }
+
+  /* Judul bagian terbuka mengikuti gulungan. Browser yang belum mendukung menampilkannya langsung. */
+  @supports (animation-timeline: view()) {
+    .muncul { animation: muncul linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+  }
+
+  /* Kerangka halaman admin selama datanya dibaca */
+  .kerangka { animation: kerangka 1.6s ease-in-out infinite; }
+
+  .genteng { clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); }
+  .pagar { background: repeating-linear-gradient(90deg, var(--color-marun) 0 2px, transparent 2px 11px); }
+}
+
+@keyframes kerangka { 50% { opacity: 0.45; } }
+@keyframes nyala { from { opacity: 0; } }
+@keyframes susun { from { opacity: 0; transform: translateY(-2.5rem); } }
+@keyframes buka { from { opacity: 0; transform: perspective(500px) rotateY(-85deg); } }
+@keyframes kelip { 50% { opacity: 0.25; } }
+@keyframes hanyut { to { transform: translateX(7rem); } }
+@keyframes padam { 60% { opacity: 0.15; } 85% { opacity: 1; } }
+@keyframes kibas { from { transform: rotate(-6deg); } to { transform: rotate(16deg); } }
+@keyframes kedip { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes gambar { from { stroke-dashoffset: var(--keliling); } }
+@keyframes gambar-satu { from { stroke-dashoffset: 1; } }
+@keyframes taruh { from { opacity: 0; transform: scale(0.6); } }
+@keyframes geser { from { opacity: 0; transform: translateX(-0.75rem); } }
+@keyframes datang { from { transform: translateX(-320px); } }
+@keyframes ayun-pelan { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes putar { to { transform: rotate(360deg); } }
+@keyframes uap { from { opacity: 0; transform: translateY(6px); } 40% { opacity: 0.9; } to { opacity: 0; transform: translateY(-22px); } }
+@keyframes ayun { 0% { transform: rotate(-20deg); } 25% { transform: rotate(14deg); } 50% { transform: rotate(-8deg); } 75% { transform: rotate(4deg); } 100% { transform: rotate(0); } }
+@keyframes muncul { from { clip-path: inset(0 100% -10% 0); transform: translateX(-1.5rem); } to { clip-path: inset(0 -5% -10% 0); transform: none; } }
+
+/* Laptop dengan layar pendek: tiap bagian tetap muat satu layar. Di luar @layer supaya menang atas kelas Tailwind. */
+@media (min-width: 1024px) and (max-height: 700px) {
+  .layar:not(#gedung) { padding-block: 1rem; }
+  .layar h2 { font-size: 3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
