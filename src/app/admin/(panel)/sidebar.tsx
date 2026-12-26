@@ -3,9 +3,10 @@
 import { faArrowUpRightFromSquare, faBars, faBed, faChartSimple, faDoorOpen, faGear, faInbox, faMapLocationDot, faReceipt, faRightFromBracket, faUsers, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { LinkIcon, SubmitButton } from "../../busy";
+import { unstable_rethrow, usePathname } from "next/navigation";
+import { useState, useTransition } from "react";
+import { ask, failure } from "../../alert";
+import { LinkIcon, Spinner } from "../../busy";
 import { logout } from "../actions";
 
 const MENU = [{ title: "Sehari-hari", links: [
@@ -20,6 +21,26 @@ const MENU = [{ title: "Sehari-hari", links: [
   { href: "/admin/pengaturan", label: "Pengaturan", icon: faGear },
 ] }];
 const row = "flex min-h-11 w-full items-center gap-3.5 rounded-md px-3.5 font-semibold transition-colors hover:bg-white/10 focus-visible:outline-white";
+
+function LogoutButton() {
+  const [pending, start] = useTransition();
+  async function leave() {
+    if (!(await ask("Keluar dari dashboard?", "Anda perlu login lagi untuk membukanya.", "Keluar", false))) return;
+    start(async () => {
+      try {
+        await logout();
+      } catch (e) {
+        unstable_rethrow(e); // Pindah ke halaman login juga lewat sini
+        failure("Periksa koneksi lalu coba lagi.", "Belum keluar");
+      }
+    });
+  }
+  return (
+    <button type="button" disabled={pending} aria-busy={pending} onClick={leave} className={row}>
+      <span className="w-5 text-center">{pending ? <Spinner /> : <FontAwesomeIcon icon={faRightFromBracket} />}</span>{pending ? "Keluar..." : "Keluar"}
+    </button>
+  );
+}
 
 export function Sidebar({ name, waiting }: { name: string; waiting: number }) {
   const path = usePathname();
@@ -46,7 +67,7 @@ export function Sidebar({ name, waiting }: { name: string; waiting: number }) {
         </nav>
         <div className="mt-3 grid gap-1 border-t border-white/20 pt-3 lg:mt-auto">
           <Link href="/" className={row}><LinkIcon><FontAwesomeIcon icon={faArrowUpRightFromSquare} /></LinkIcon>Lihat situs</Link>
-          <form action={logout}><SubmitButton icon={<FontAwesomeIcon icon={faRightFromBracket} />} label="Keluar" busy="Keluar..." className={row} /></form>
+          <LogoutButton />
         </div>
       </div>
     </div>
