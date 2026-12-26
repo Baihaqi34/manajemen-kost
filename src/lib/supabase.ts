@@ -31,6 +31,15 @@ export async function sessionClient() {
   });
 }
 
+/** Penghuni yang tanggal keluarnya sudah tiba dicatat keluar, dan kamarnya menjadi kosong. Dijalankan saat datanya dibaca, jadi tidak perlu timer. */
+const finishLeaves = cache(async () => {
+  const key = process.env.KOS_SERVER_KEY;
+  if (!connected || !key) return;
+  const { error } = await publicClient().rpc("finish_leaves", { p_key: key });
+  // Halaman tetap dibuka. Dicoba lagi saat halaman berikutnya dibuka.
+  if (error) console.error("Tanggal keluar gagal diperiksa", error.code, error.message);
+});
+
 type Client = Awaited<ReturnType<typeof sessionClient>>;
 
 export async function isAdmin(db: Client) {
@@ -46,12 +55,14 @@ export async function requireAdmin() {
   if (!connected) redirect("/admin/masuk");
   const db = await sessionClient();
   if (!(await isAdmin(db))) redirect("/admin/masuk");
+  await finishLeaves();
   return db;
 }
 
 /** Data kos untuk landing page. Jika database gagal dibaca, error dilempar, bukan diganti data contoh. */
 export const getKos = cache(async (): Promise<Kos> => {
   if (!connected) return SAMPLE;
+  await finishLeaves();
   const db = publicClient();
   const [kos, buildings, floors, types, rooms] = await Promise.all([
     db.from("kos").select("*").single(),

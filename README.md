@@ -56,7 +56,7 @@ Semua kunci ini hanya ada di server. Jangan menaruhnya di repository.
 
 Pesan dikirim saat DP atau sewa diterima, saat booking dijawab, dan saat admin menekan **Kirim tagihan QRIS** atau **Kirim tautan pembayaran**. Kabar booking baru dikirim ke nomor WhatsApp di Pengaturan. Isi pesannya ada di `src/lib/messages.ts`. Selama `WA_DEVICE` kosong, tidak ada pesan otomatis dan tombolnya membuka WhatsApp biasa.
 
-Pengingat tagihan dikirim sesuai hari yang dipilih di Pengaturan. Server memeriksanya setiap 10 menit antara jam 09.00 dan 20.00 WIB, jadi servernya harus terus menyala (`npm run build`, lalu `npm start`). Di layanan serverless seperti Vercel, pemeriksaan ini tidak berjalan sendiri. Setelah situs online, isi `SITE_URL` supaya tautan di pesan memakai alamat yang benar.
+Pengingat tagihan dikirim sesuai hari yang dipilih di Pengaturan. Vercel memanggil `/api/pengingat` sekali sehari sekitar jam 09.00 WIB (`vercel.json`), dan `CRON_SECRET` harus diisi di Vercel. Di komputer sendiri pengingat tidak terkirim otomatis. Setelah situs online, isi `SITE_URL` supaya tautan di pesan memakai alamat yang benar.
 
 ## Hak akses
 
@@ -72,7 +72,7 @@ Pengingat tagihan dikirim sesuai hari yang dipilih di Pengaturan. Server memerik
 
 - **Ringkasan**: kamar terisi, booking dan sewa yang perlu ditangani, serta perkiraan sewa per bulan.
 - **Booking**: setujui atau tolak booking yang sudah dibayar lewat QRIS. Uang yang harus dikembalikan juga tampil di sini. Yang disetujui langsung tercatat sebagai penghuni.
-- **Penghuni**: tambah, ubah, pindah kamar, dan catat keluar pada tanggal pilihan. Kalau tanggalnya belum tiba, kamarnya baru kosong saat harinya, dan server harus menyala untuk memprosesnya. Status kamar mengikuti penghuninya.
+- **Penghuni**: tambah, ubah, pindah kamar, dan catat keluar pada tanggal pilihan. Kalau tanggalnya belum tiba, kamarnya kosong pada harinya, saat halaman depan atau admin dibuka. Status kamar mengikuti penghuninya.
 - **Tagihan**: tagihan yang belum dibayar dan riwayat pembayaran semua penghuni. Jatuh tempo mengikuti tanggal masuk, dan tiap penghuni punya halaman QRIS pribadi.
 - **Kamar dan lantai**: jumlah gedung, lantai, dan kamar bebas.
 - **Tipe kamar**: harga, ukuran, fasilitas, dan denah tiap tipe.
